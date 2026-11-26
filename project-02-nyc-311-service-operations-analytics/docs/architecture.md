@@ -140,14 +140,15 @@ Files/
 | Updated Records business-field comparison | Validated on a 20-record sample |
 | Updated Records full initial extraction | In progress |
 | Update snapshot persistence and replay validation | Pending |
-| Silver Delta and MERGE | Pending |
-| Gold and Data Quality model | Pending |
+| Silver Delta and MERGE | Implemented; current-state MERGE by `unique_key` |
+| Gold and expanded Data Quality model | Pending |
 | Semantic model and Power BI | Pending |
-| Fabric Pipeline orchestration and scheduling | Pending |
+| Fabric Pipeline orchestration | Implemented and successfully tested |
+| Daily pipeline schedule | Configured for 06:00 Bucharest time |
 
 ## Target flow
 
-`NYC Open Data API → NYC 311 Orchestrator → Bronze Backfill / Late Arrivals / Updated Records → Silver MERGE → Gold → Direct Lake → Power BI`
+`NYC Open Data API → Bronze Backfill / Late Arrivals / Updated Records → Silver MERGE → Gold → Direct Lake → Power BI`
 
 ## Key design caveats
 
@@ -157,4 +158,6 @@ Files/
 - Small JSONL files can contain only a subset of non-null fields. Always read them using the canonical Bronze schema when validating or comparing records.
 - A seven-day overlap is a replay safety window, not a retention period. The watermark and keyset strategy must be designed so that downtime does not silently skip unprocessed updates.
 - The API returns the latest record state. Multiple intermediate edits between polling runs cannot be reconstructed unless the source provides a separate history feed.
-- Silver, Gold, Data Quality, semantic models, Power BI, and automated scheduling are future implementation milestones, not completed deliverables.
+- Gold, expanded Data Quality outputs, semantic models, and Power BI remain future milestones.
+- The recurring Fabric pipeline runs Late Arrivals first and Updated Records/Silver only after success. It is configured to run daily at 06:00 Bucharest time.
+- The latest recorded Updated Records/Silver activity took about 27m 38s against a 30-minute timeout; execution duration should be monitored.
