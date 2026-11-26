@@ -78,7 +78,7 @@ The positive-insert test was isolated from production Bronze and manifest files.
 - Comparison: null-safe comparison of all 44 business columns.
 - Persistence: separate update snapshots; do not overwrite original backfill batches.
 
-The API response must explicitly select `*, :created_at, :updated_at`; Socrata system fields are not included in a plain `SELECT *` response. The two metadata timestamps serve different purposes: `:created_at` describes when the source record was created, while `:updated_at` identifies its latest source modification time.
+The API response must explicitly select `*, :created_at, :updated_at`; Socrata system fields are not included in a plain `SELECT *` response. The two metadata timestamps serve different purposes: `:created_at` describes when the source record was created, while `:updated_at` identifies its latest source modification time. The first successful run initialized the watermark and processed the configured seven-day overlap; it did not perform a full historical scan of all prior updates.
 
 A source update timestamp alone does not prove that business values changed. The engine must compare the API record with the current Bronze state and only persist actual business differences. The API exposes the current record state, not a complete sequence of every intermediate version.
 
@@ -89,7 +89,7 @@ A source update timestamp alone does not prove that business values changed. The
 - All 20 showed at least one changed business field.
 - The comparison found 67 field-level differences in the initial November-only comparison: `resolution_action_updated_date` (19), `resolution_description` (19), `closed_date` (15), and `status` (14).
 - A cross-partition comparison then confirmed all 20 records against their correct Bronze months, including key `70209243`, created in August and updated in November.
-- The initial seven-day API extraction is in progress. Its final volume and the production update-snapshot workflow remain unvalidated.
+- First successful incremental run (2026-11-24): the engine extracted 78,000 API records from the configured seven-day overlap, identified 3,628 changed records and 70,552 unchanged records, and merged 926 newly detected late arrivals into Silver. The run completed successfully and staging was cleaned. This validates the first incremental extraction and current-state MERGE, not a full historical extraction of all past record changes.
 
 ## Lakehouse layout
 
@@ -116,7 +116,7 @@ Files/
 - `unique_key` is the record identity across partitions and processing engines.
 - Original monthly batch files are immutable after successful validation.
 - Late-arrival records are stored separately and reconciled into the manifest's Bronze totals.
-- Update snapshots are separate from original batches and should be replay-safe.
+- Durable update snapshots are a planned capability and are not yet persisted. The current engine uses temporary staging and checkpoint state for resumable extraction, then cleans staging after a successful Silver MERGE.
 - Overlap windows deliberately re-read a recent time range; deduplication and current-state comparison prevent duplicate business-state application.
 - Manifest and watermark updates occur only after the corresponding data persistence and validation steps succeed.
 - The Silver layer will represent the current record state through an upsert/MERGE keyed by `unique_key`, while Bronze retains source extraction and change evidence.
@@ -138,8 +138,8 @@ Files/
 | Late Arrivals positive-insert component test | Passed with temporary test artifacts |
 | Updated Records API discovery | Validated |
 | Updated Records business-field comparison | Validated on a 20-record sample |
-| Updated Records full initial extraction | In progress |
-| Update snapshot persistence and replay validation | Pending |
+| Updated Records first incremental extraction and Silver MERGE | Complete (seven-day overlap) |
+| Durable update snapshot persistence and replay validation | Pending |
 | Silver Delta and MERGE | Implemented; current-state MERGE by `unique_key` |
 | Gold and expanded Data Quality model | Pending |
 | Semantic model and Power BI | Pending |
