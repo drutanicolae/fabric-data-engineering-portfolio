@@ -1,14 +1,13 @@
 # Notebooks
 
-Fabric notebook exports will be committed here as the project develops. The current engineering work is being developed and tested in the Fabric workspace; no notebook export is represented here as a finalized, version-controlled deliverable yet.
+The three Fabric notebook exports below represent the current implementation used by the incremental pipeline.
 
-Planned notebook responsibilities:
+| Notebook | Responsibility |
+|---|---|
+| 01_NYC_311_Initial_Backfill.ipynb | One-time historical extraction and Bronze initialization. |
+| 02_NYC_311_Late_Arrivals.ipynb | Detects newly created source records using Socrata :created_at and a dedicated watermark. |
+| 03_NYC_311_Updated_Records_Silver.ipynb | Detects changes using :updated_at, matches records to Bronze, and applies current-state changes to Silver with Delta MERGE. |
 
-- **Backfill Initial:** one-time historical API extraction.
-- **NYC 311 Orchestrator:** monthly source discovery, manifest reconciliation, checkpoint recovery, and resumable extraction.
-- **Late Arrivals Engine:** incremental detection using Socrata `:created_at`, with a dedicated watermark and separate Bronze files.
-- **Updated Records Engine:** incremental detection using Socrata `:updated_at`, business-field comparison, and separate update snapshots.
-- **Silver Processing:** schema normalization, data-quality validation, and current-state MERGE by `unique_key`.
-- **Gold Processing:** analytical model preparation.
+The recurring pipeline runs notebooks 02 and 03 in sequence. Notebook 01 is a one-time backfill and is not part of the daily pipeline.
 
-When exporting notebooks, remove environment-specific secrets and temporary test artifacts. Document the Fabric Lakehouse and workspace prerequisites alongside each exported notebook.
+The notebooks expect the configured Fabric workspace and Lakehouse, including their Bronze and metadata paths. Keep credentials and environment-specific secrets out of exported notebooks.
