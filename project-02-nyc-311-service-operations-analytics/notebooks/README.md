@@ -1,13 +1,15 @@
 # Notebooks
 
-The three Fabric notebook exports below represent the current implementation used by the incremental pipeline.
-
-| Notebook | Responsibility |
+| Notebook | Purpose |
 |---|---|
-| 01_NYC_311_Initial_Backfill.ipynb | One-time historical extraction and Bronze initialization. |
-| 02_NYC_311_Late_Arrivals.ipynb | Detects newly created source records using Socrata :created_at and a dedicated watermark. |
-| 03_NYC_311_Updated_Records_Silver.ipynb | Detects changes using :updated_at, matches records to Bronze, and applies current-state changes to Silver with Delta MERGE. |
+| [01_initial_backfill](01_initial_backfill.ipynb) | Historical Bronze ingestion |
+| [02_late_arrivals](02_late_arrivals.ipynb) | Incremental discovery of newly created records |
+| [03_updated_records_silver](03_updated_records_silver.ipynb) | Optimized update detection and Silver MERGE |
+| [03_updated_records_silver_legacy](03_updated_records_silver_legacy.ipynb) | Earlier implementation, retained for comparison |
+| [04_gold_model](04_gold_model.ipynb) | Initial Gold star schema and version setup |
+| [05_silver_data_quality](05_silver_data_quality.ipynb) | Silver quality profiling |
+| [06_gold_incremental](06_gold_incremental.ipynb) | CDF-based Gold updates |
+| [07_final_validation](07_final_validation.ipynb) | Reconciliation, integrity and business checks |
+| [08_one_time_bronze_repair](08_one_time_bronze_repair.ipynb) | One-time recovery, not a recurring job |
 
-The recurring pipeline runs notebooks 02 and 03 in sequence. Notebook 01 is a one-time backfill and is not part of the daily pipeline.
-
-The notebooks expect the configured Fabric workspace and Lakehouse, including their Bronze and metadata paths. Keep credentials and environment-specific secrets out of exported notebooks.
+The recurring processing path uses 02, optimized 03 and 06. Backfill, initial Gold setup and repair are not routine refresh steps. Review bootstrap requirements and environment-specific Fabric paths before running; use a single writer. The validation notebook contains recorded outputs, including unresolved Bronze reconciliation findings.

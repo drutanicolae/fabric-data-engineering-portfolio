@@ -1,22 +1,7 @@
-# Pipelines
+# Fabric pipeline
 
-## PL_NYC_311_Incremental_Orchestrator
+The recurring workflow processes late arrivals, updates Silver and refreshes Gold incrementally. See the [final pipeline layout](../screenshots/incremental_orchestrator_pipeline.png) and [successful run](../screenshots/incremental_orchestrator_success.png).
 
-The Fabric pipeline coordinates the recurring incremental flow:
+The JSON and companion manifest in this folder are the November 24 export of the original two-activity pipeline (Late Arrivals → Updated Records/Silver). They are retained as historical artifacts, not the current deployable definition. The final Gold activity and latest runtime settings are not included in this export.
 
-1. NB_02_Late_Arrivals — detects and persists newly created records that arrived after the original extraction.
-2. NB_03_Updated_Records_Silver — detects source updates and applies the current record state to Silver.
-
-The second activity has an On success dependency on the first. The initial backfill notebook is intentionally excluded from recurring execution.
-
-### Activity policy
-
-- Retry: 2 retries.
-- Retry interval: 120 seconds.
-- Timeout: 30 minutes per notebook activity.
-
-### Schedule
-
-The pipeline is configured in Microsoft Fabric to run **daily at 06:00, Bucharest time**. The schedule is a Fabric workspace setting; it is not represented in the exported pipeline JSON.
-
-Both activities have completed successful sequential end-to-end runs. Continue monitoring the first autonomous scheduled executions, especially the Updated Records & Silver activity, whose latest recorded run took approximately 27 minutes 38 seconds.
+The original pipeline used two retries, a 120-second retry interval and a 30-minute activity timeout. A daily 06:00 Bucharest schedule was recorded on November 26; current schedule settings have not been independently checked.
